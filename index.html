@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teoría Musical · Guitarra Eléctrica</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #faf8f3; --paper: #f4f1e8;
+    --ink: #1a1814;   --ink-light: #4a4640; --ink-faint: #9a9590;
+    --accent: #c84b2f; --accent-light: #e8724f;
+    --gold: #b8860b;   --blue: #2d4a7a;  --blue-light: #4a6fa5;
+    --green: #2d6a4a;
+    --border: #d8d0c0; --border-light: #ece8de;
+    --shadow: rgba(26,24,20,0.08); --shadow-md: rgba(26,24,20,0.15);
+    --dot-other: #c2c2c2;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body { font-family:'Open Sans',sans-serif; background:var(--cream); color:var(--ink); min-height:100vh; line-height:1.6; font-size:14px; }
+
+  /* ── HEADER ── */
+  header { background:var(--ink); color:var(--cream); padding:18px 40px; display:flex; align-items:center; justify-content:space-between; border-bottom:3px solid var(--accent); position:sticky; top:0; z-index:100; }
+  .header-title { font-size:1.1rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
+  .header-title span { color:var(--accent-light); font-weight:300; font-style:italic; text-transform:none; letter-spacing:.01em; }
+  nav { display:flex; gap:6px; }
+  nav button { background:transparent; border:1px solid rgba(250,248,243,.2); color:var(--cream); padding:7px 16px; border-radius:3px; cursor:pointer; font-size:.7rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; transition:all .2s; }
+  nav button:hover { background:rgba(250,248,243,.1); }
+  nav button.active { background:var(--accent); border-color:var(--accent); }
+
+  /* ── SECTIONS ── */
+  .section { display:none; padding:40px; max-width:1200px; margin:0 auto; }
+  .section.active { display:block; animation:fadeIn .3s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1} }
+
+  .section-title { font-size:1.5rem; font-weight:700; margin-bottom:4px; border-bottom:2px solid var(--border); padding-bottom:12px; }
+  .section-sub { font-size:.67rem; font-weight:700; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.1em; margin-bottom:24px; margin-top:6px; }
+
+  /* ── CONTROLS ── */
+  .controls { display:flex; flex-wrap:wrap; gap:16px; margin-bottom:22px; align-items:flex-end; }
+  .ctrl-group { display:flex; flex-direction:column; gap:5px; }
+  .ctrl-group label { font-size:.62rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--ink-faint); }
+  .ctrl-group select, .ctrl-group input { background:var(--paper); border:1.5px solid var(--border); color:var(--ink); padding:8px 12px; border-radius:4px; font-family:'Open Sans',sans-serif; font-size:.85rem; cursor:pointer; outline:none; transition:border-color .2s; min-width:130px; }
+  .ctrl-group select:focus, .ctrl-group input:focus { border-color:var(--blue-light); }
+
+  /* ── HARM TYPE PILL TOGGLE ── */
+  .harm-toggle { display:flex; gap:0; border:1.5px solid var(--border); border-radius:4px; overflow:hidden; }
+  .harm-toggle button { background:var(--paper); border:none; padding:8px 14px; font-family:'Open Sans',sans-serif; font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-faint); cursor:pointer; transition:all .18s; }
+  .harm-toggle button.active { background:var(--ink); color:var(--cream); }
+  .harm-toggle button:not(.active):hover { background:var(--border-light); color:var(--ink); }
+
+  /* ── FRETBOARD ── */
+  .fretboard-wrap { background:var(--paper); border:1.5px solid var(--border); border-radius:8px; padding:22px; overflow-x:auto; box-shadow:0 2px 12px var(--shadow); margin-bottom:22px; }
+  .fretboard { display:grid; grid-template-rows:repeat(6,44px); min-width:860px; }
+  .string-row { display:grid; grid-template-columns:48px repeat(13,1fr); align-items:center; }
+  .string-name { font-size:.68rem; font-weight:700; color:var(--ink-faint); text-align:center; text-transform:uppercase; letter-spacing:.05em; }
+  .fret-cell { position:relative; height:44px; display:flex; align-items:center; justify-content:center; border-left:2px solid var(--border); }
+  .fret-cell:first-child { border-left:4px solid var(--ink); }
+  .fret-cell::before { content:''; position:absolute; top:50%; left:0; right:0; height:1.5px; background:var(--border); z-index:0; }
+  .string-row:nth-child(1) .fret-cell::before, .string-row:nth-child(2) .fret-cell::before { height:2px; }
+  .string-row:nth-child(5) .fret-cell::before, .string-row:nth-child(6) .fret-cell::before { height:1px; }
+  .dot { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.56rem; font-weight:700; z-index:1; position:relative; cursor:default; transition:transform .15s; }
+  .dot:hover { transform:scale(1.15); }
+  .dot.root    { background:var(--accent);    color:#fff; box-shadow:0 2px 6px rgba(200,75,47,.4); }
+  .dot.third   { background:var(--blue);      color:#fff; }
+  .dot.fifth   { background:var(--green);     color:#fff; }
+  .dot.seventh { background:var(--gold);      color:#fff; }
+  .dot.scale   { background:var(--dot-other); color:var(--ink-light); }
+  .fret-numbers { display:grid; grid-template-columns:48px repeat(13,1fr); padding-top:8px; }
+  .fret-num { font-size:.6rem; font-weight:600; color:var(--ink-faint); text-align:center; }
+
+  /* ── MODE INFO ── */
+  .mode-panel { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-bottom:22px; }
+  .info-card { background:var(--paper); border:1.5px solid var(--border); border-radius:6px; padding:16px 18px; box-shadow:0 1px 6px var(--shadow); }
+  .info-card h4 { font-size:.6rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--ink-faint); margin-bottom:8px; }
+  .info-card .value { font-size:1rem; font-weight:700; }
+  .notes-row { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+  .note-pill { font-size:.65rem; font-weight:700; padding:3px 7px; border-radius:3px; background:var(--ink); color:var(--cream); }
+  .note-pill.root    { background:var(--accent); }
+  .note-pill.third   { background:var(--blue); }
+  .note-pill.fifth   { background:var(--green); }
+  .note-pill.seventh { background:var(--gold); }
+
+  .legend { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
+  .legend-item { display:flex; align-items:center; gap:6px; font-size:.6rem; font-weight:700; color:var(--ink-light); text-transform:uppercase; letter-spacing:.06em; }
+  .legend-dot { width:13px; height:13px; border-radius:50%; }
+
+  /* ── PROGRESSIONS ── */
+  .prog-builder { display:grid; grid-template-columns:270px 1fr; gap:26px; margin-bottom:24px; }
+  .prog-settings { display:flex; flex-direction:column; gap:13px; }
+
+  .btn { background:var(--ink); color:var(--cream); border:none; padding:9px 18px; border-radius:4px; font-family:'Open Sans',sans-serif; font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; cursor:pointer; transition:all .2s; }
+  .btn:hover { background:var(--accent); }
+  .btn.secondary { background:var(--paper); color:var(--ink); border:1.5px solid var(--border); }
+  .btn.secondary:hover { border-color:var(--accent); color:var(--accent); background:var(--paper); }
+
+  .chord-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-bottom:18px; }
+  .chord-card { background:var(--paper); border:1.5px solid var(--border); border-radius:6px; padding:11px 5px; text-align:center; cursor:pointer; transition:all .18s; user-select:none; }
+  .chord-card:hover { border-color:var(--blue-light); box-shadow:0 2px 8px var(--shadow-md); }
+  .chord-card .grade { font-size:.56rem; font-weight:700; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.1em; margin-bottom:4px; }
+  .chord-card .chord-name { font-size:.72rem; font-weight:600; color:var(--ink); margin-bottom:5px; line-height:1.3; }
+  .chord-card .func { font-size:.56rem; font-weight:700; padding:2px 5px; border-radius:2px; display:inline-block; }
+  .func.T  { background:rgba(45,106,74,.15); color:var(--green); }
+  .func.SD { background:rgba(45,74,122,.15);  color:var(--blue); }
+  .func.D  { background:rgba(200,75,47,.15);  color:var(--accent); }
+
+  .prog-display { background:var(--paper); border:1.5px solid var(--border); border-radius:8px; padding:18px 20px; min-height:140px; box-shadow:0 1px 6px var(--shadow); }
+  .prog-display h3 { font-size:.62rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--ink-faint); margin-bottom:12px; }
+  .prog-slots { display:flex; flex-wrap:wrap; gap:7px; min-height:52px; padding:10px; background:var(--cream); border:1.5px dashed var(--border); border-radius:5px; margin-bottom:10px; align-content:flex-start; }
+  .prog-slot { color:#fff; padding:6px 11px; border-radius:4px; font-size:.75rem; font-weight:600; display:flex; align-items:center; gap:7px; cursor:pointer; transition:all .15s; }
+  .prog-slot:hover { opacity:.78; transform:scale(.97); }
+  .prog-slot .remove-btn { font-size:.62rem; opacity:.7; }
+  .prog-slot:hover .remove-btn { opacity:1; }
+  .prog-slot.func-T  { background:var(--green); }
+  .prog-slot.func-SD { background:var(--blue); }
+  .prog-slot.func-D  { background:var(--accent); }
+  .prog-slot.func-   { background:var(--ink-light); }
+  .prog-empty { font-style:italic; font-size:.8rem; color:var(--ink-faint); }
+
+  /* ── IDEAS ── */
+  .ideas-list { display:flex; flex-direction:column; gap:16px; }
+  .idea-card { background:var(--paper); border:1.5px solid var(--border); border-radius:8px; padding:18px 22px; box-shadow:0 1px 6px var(--shadow); }
+  .idea-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+  .idea-title { font-size:.98rem; font-weight:700; }
+  .idea-meta { font-size:.62rem; font-weight:600; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.08em; margin-top:3px; }
+  .idea-actions { display:flex; gap:5px; }
+  .icon-btn { background:transparent; border:1px solid var(--border); color:var(--ink-light); width:28px; height:28px; border-radius:3px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:.8rem; transition:all .2s; }
+  .icon-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .prog-row { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px; }
+  .prog-row-label { font-size:.58rem; font-weight:700; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px; }
+  .prog-chip { font-size:.68rem; font-weight:600; padding:4px 10px; border-radius:3px; color:#fff; display:inline-flex; flex-direction:column; align-items:center; gap:1px; }
+  .prog-chip .func-label { font-size:.5rem; font-weight:700; opacity:.85; text-transform:uppercase; letter-spacing:.04em; }
+  .prog-chip.func-T  { background:var(--green); }
+  .prog-chip.func-SD { background:var(--blue); }
+  .prog-chip.func-D  { background:var(--accent); }
+  .prog-chip.func-   { background:var(--ink-light); }
+  .idea-notes { font-style:italic; font-size:.8rem; color:var(--ink-light); border-top:1px solid var(--border-light); padding-top:9px; margin-top:8px; }
+
+  /* ── FORMS ── */
+  .add-idea-form { background:var(--paper); border:1.5px solid var(--border); border-radius:8px; padding:22px; box-shadow:0 1px 6px var(--shadow); display:none; margin-bottom:22px; }
+  .add-idea-form.open { display:block; }
+  .form-row { display:flex; gap:14px; margin-bottom:13px; flex-wrap:wrap; }
+  .form-group { display:flex; flex-direction:column; gap:5px; flex:1; min-width:150px; }
+  .form-group label { font-size:.6rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--ink-faint); }
+  .form-group input, .form-group textarea, .form-group select { background:var(--cream); border:1.5px solid var(--border); color:var(--ink); padding:8px 11px; border-radius:4px; font-family:'Open Sans',sans-serif; font-size:.85rem; outline:none; transition:border-color .2s; resize:vertical; }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color:var(--blue-light); }
+
+  /* ── INLINE CHORD PICKER ── */
+  .inline-chord-picker { background:var(--cream); border:1.5px solid var(--border); border-radius:6px; padding:14px; margin-bottom:13px; }
+  .inline-chord-picker .picker-header { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; margin-bottom:12px; }
+  .chord-grid-sm { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:10px; }
+  .chord-card-sm { background:var(--paper); border:1.5px solid var(--border); border-radius:4px; padding:7px 3px; text-align:center; cursor:pointer; transition:all .15s; user-select:none; }
+  .chord-card-sm:hover { border-color:var(--blue-light); }
+  .chord-card-sm .grade { font-size:.52rem; font-weight:700; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.06em; margin-bottom:3px; }
+  .chord-card-sm .cname { font-size:.65rem; font-weight:600; color:var(--ink); line-height:1.2; margin-bottom:4px; }
+  .chord-card-sm .cfunc { font-size:.52rem; font-weight:700; padding:1px 4px; border-radius:2px; display:inline-block; }
+  .picker-label { font-size:.6rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-faint); margin-bottom:6px; }
+
+  /* ── HARM TABLE ── */
+  .harm-table { width:100%; border-collapse:collapse; background:var(--paper); border:1.5px solid var(--border); overflow:hidden; box-shadow:0 1px 6px var(--shadow); margin-bottom:26px; border-radius:6px; }
+  .harm-table th { background:var(--ink); color:var(--cream); font-size:.6rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; padding:11px 13px; text-align:center; }
+  .harm-table td { padding:10px 13px; border-bottom:1px solid var(--border-light); text-align:center; font-size:.83rem; }
+  .harm-table tr:last-child td { border-bottom:none; }
+  .harm-table tr:hover td { background:rgba(45,74,122,.04); }
+  .harm-table .grade-col { font-size:.68rem; font-weight:700; color:var(--ink-faint); }
+  .harm-table .chord-col { font-size:.88rem; font-weight:600; }
+  .harm-table .type-col  { font-size:.65rem; font-weight:500; text-transform:uppercase; letter-spacing:.04em; }
+  .func-badge { display:inline-block; padding:3px 8px; border-radius:3px; font-size:.58rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+  .func-badge.T  { background:rgba(45,106,74,.15); color:var(--green); }
+  .func-badge.SD { background:rgba(45,74,122,.15);  color:var(--blue); }
+  .func-badge.D  { background:rgba(200,75,47,.15);  color:var(--accent); }
+
+  /* ── TABS ── */
+  .tabs { display:flex; margin-bottom:24px; border-bottom:2px solid var(--border); }
+  .tab-btn { background:transparent; border:none; border-bottom:2px solid transparent; margin-bottom:-2px; padding:9px 20px; cursor:pointer; font-family:'Open Sans',sans-serif; font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-faint); transition:all .2s; }
+  .tab-btn:hover { color:var(--ink); }
+  .tab-btn.active { color:var(--accent); border-bottom-color:var(--accent); }
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+
+  /* ── TONIC CHIPS ── */
+  .tonic-chips { display:flex; flex-wrap:wrap; gap:5px; }
+  .tonic-chip { font-size:.64rem; font-weight:600; padding:4px 9px; border-radius:3px; border:1.5px solid var(--border); background:var(--paper); color:var(--ink-light); cursor:pointer; transition:all .14s; }
+  .tonic-chip:hover { border-color:var(--blue-light); }
+  .tonic-chip.active { background:var(--ink); color:var(--cream); border-color:var(--ink); }
+
+  /* ── MODAL ── */
+  .overlay { position:fixed; inset:0; background:rgba(26,24,20,.5); z-index:200; display:none; align-items:center; justify-content:center; backdrop-filter:blur(2px); }
+  .overlay.open { display:flex; }
+  .modal { background:var(--cream); border:1.5px solid var(--border); border-radius:10px; padding:28px; max-width:600px; width:92%; max-height:90vh; overflow-y:auto; box-shadow:0 8px 40px rgba(26,24,20,.25); animation:modalIn .2s ease; }
+  @keyframes modalIn { from{transform:scale(.96);opacity:0} to{transform:scale(1);opacity:1} }
+  .modal h3 { font-size:1rem; font-weight:700; margin-bottom:18px; padding-bottom:11px; border-bottom:1px solid var(--border); }
+  .modal-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; }
+
+  .saved-badge { font-size:.58rem; font-weight:700; color:var(--green); padding:2px 6px; background:rgba(45,106,74,.1); border-radius:2px; opacity:0; transition:opacity .4s; display:inline-block; margin-left:8px; }
+  .saved-badge.show { opacity:1; }
+
+  ::-webkit-scrollbar { width:6px; height:6px; }
+  ::-webkit-scrollbar-track { background:var(--cream); }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+  ::-webkit-scrollbar-thumb:hover { background:var(--ink-faint); }
+
+  @media (max-width:768px) {
+    header { padding:14px 18px; flex-direction:column; gap:12px; }
+    .section { padding:18px; }
+    .prog-builder { grid-template-columns:1fr; }
+    .mode-panel { grid-template-columns:1fr; }
+    nav { flex-wrap:wrap; justify-content:center; }
+    .chord-grid, .chord-grid-sm { grid-template-columns:repeat(4,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">Teoría Musical · <span>Guitarra Eléctrica</span></div>
+  <nav>
+    <button class="active" onclick="showSection('mastil',this)">Mástil</button>
+    <button onclick="showSection('progresiones',this)">Progresiones</button>
+    <button onclick="showSection('armonizacion',this)">Armonización</button>
+    <button onclick="showSection('canciones',this)">Canciones</button>
+  </nav>
+</header>
+
+<!-- ══════════════ SECCIÓN 1: MÁSTIL ══════════════ -->
+<section id="mastil" class="section active">
+  <div class="section-title">Mástil Interactivo</div>
+  <div class="section-sub">Escalas y modos sobre el diapasón · Guitarra Eléctrica 6 cuerdas</div>
+
+  <div class="controls">
+    <div class="ctrl-group">
+      <label>Tónica</label>
+      <div class="tonic-chips" id="tonic-chips-mastil"></div>
+    </div>
+    <div class="ctrl-group">
+      <label>Modo / Escala</label>
+      <select id="sel-mode" onchange="renderFretboard()">
+        <option value="0">Jónico (Mayor)</option>
+        <option value="1">Dórico</option>
+        <option value="2">Frígio</option>
+        <option value="3">Lídio</option>
+        <option value="4">Mixolídio</option>
+        <option value="5">Eólico (menor nat.)</option>
+        <option value="6">Lócrio</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <label>Mostrar</label>
+      <select id="sel-show" onchange="renderFretboard()">
+        <option value="notes">Nombres de notas</option>
+        <option value="intervals">Intervalos (1,2,3…)</option>
+        <option value="degrees">Grados romanos</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <label>Posición</label>
+      <select id="sel-pos" onchange="renderFretboard()">
+        <option value="0">Todas (0–12)</option>
+        <option value="open">Abierta (0–4)</option>
+        <option value="5">Posición V</option>
+        <option value="7">Posición VII</option>
+        <option value="9">Posición IX</option>
+        <option value="12">Posición XII</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Raíz</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>3ª</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>5ª</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>7ª</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--dot-other)"></div>Otras</div>
+  </div>
+
+  <div class="fretboard-wrap">
+    <div class="fretboard" id="fretboard"></div>
+    <div class="fret-numbers" id="fret-numbers"></div>
+  </div>
+
+  <div class="mode-panel" id="mode-info"></div>
+</section>
+
+<!-- ══════════════ SECCIÓN 2: PROGRESIONES ══════════════ -->
+<section id="progresiones" class="section">
+  <div class="section-title">Generador de Progresiones</div>
+  <div class="section-sub">Construye progresiones · Mezcla acordes de cualquier tonalidad</div>
+
+  <div class="prog-builder">
+    <div class="prog-settings">
+      <div class="ctrl-group">
+        <label>Tónica activa</label>
+        <div class="tonic-chips" id="tonic-chips-prog"></div>
+      </div>
+      <div class="ctrl-group">
+        <label>Escala</label>
+        <select id="sel-prog-scale" onchange="renderChordGrid('chord-grid','prog')">
+          <option value="major">Mayor</option>
+          <option value="minor">Menor natural</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label>Armonización</label>
+        <div class="harm-toggle">
+          <button id="prog-harm-triads"  class="active" onclick="setHarmType('prog','triads')">Tríadas</button>
+          <button id="prog-harm-tetrads" onclick="setHarmType('prog','tetrads')">Tétradas</button>
+        </div>
+      </div>
+      <div><button class="btn secondary" onclick="clearProg('main')">Limpiar progresión</button></div>
+      <div><button class="btn secondary" onclick="randomProg()">Generar aleatoria</button></div>
+      <div><button class="btn" onclick="saveProgToIdeas()">Guardar en Canciones</button></div>
+    </div>
+
+    <div>
+      <div class="prog-display">
+        <h3>Progresión actual <span class="saved-badge" id="prog-saved-badge">✓ Guardada</span></h3>
+        <div class="prog-slots" id="prog-slots">
+          <span class="prog-empty">Haz clic en los acordes para añadirlos…</span>
+        </div>
+        <div id="prog-analysis" style="font-size:.65rem;color:var(--ink-faint);padding:5px 0;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-sub" style="margin:0 0 8px">Acordes disponibles — clic para añadir</div>
+  <div class="chord-grid" id="chord-grid"></div>
+</section>
+
+<!-- ══════════════ SECCIÓN 3: ARMONIZACIÓN ══════════════ -->
+<section id="armonizacion" class="section">
+  <div class="section-title">Armonización de Escalas</div>
+  <div class="section-sub">Funciones armónicas · Mayor y Menor</div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('tab-mayor',this)">Escala Mayor</button>
+    <button class="tab-btn" onclick="showTab('tab-menor',this)">Escala Menor</button>
+  </div>
+
+  <div class="tab-panel active" id="tab-mayor">
+    <div class="controls" style="margin-bottom:16px">
+      <div class="ctrl-group">
+        <label>Tónica</label>
+        <div class="tonic-chips" id="tonic-chips-harm"></div>
+      </div>
+      <div class="ctrl-group">
+        <label>Armonización</label>
+        <div class="harm-toggle">
+          <button id="harm-maj-triads"  class="active" onclick="setHarmType('harm-maj','triads')">Tríadas</button>
+          <button id="harm-maj-tetrads" onclick="setHarmType('harm-maj','tetrads')">Tétradas</button>
+        </div>
+      </div>
+    </div>
+    <table class="harm-table" id="harm-table-mayor"></table>
+  </div>
+
+  <div class="tab-panel" id="tab-menor">
+    <div class="controls" style="margin-bottom:16px">
+      <div class="ctrl-group">
+        <label>Tónica</label>
+        <div class="tonic-chips" id="tonic-chips-harm-min"></div>
+      </div>
+      <div class="ctrl-group">
+        <label>Armonización</label>
+        <div class="harm-toggle">
+          <button id="harm-min-triads"  class="active" onclick="setHarmType('harm-min','triads')">Tríadas</button>
+          <button id="harm-min-tetrads" onclick="setHarmType('harm-min','tetrads')">Tétradas</button>
+        </div>
+      </div>
+    </div>
+    <table class="harm-table" id="harm-table-menor"></table>
+  </div>
+</section>
+
+<!-- ══════════════ SECCIÓN 4: CANCIONES ══════════════ -->
+<section id="canciones" class="section">
+  <div class="section-title">Ideas de Canciones</div>
+  <div class="section-sub">Progresiones guardadas y notas de composición</div>
+
+  <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center;">
+    <button class="btn" onclick="toggleAddForm()">+ Nueva idea</button>
+    <button class="btn secondary" onclick="exportIdeas()">Exportar JSON</button>
+    <label class="btn secondary" style="cursor:pointer;display:inline-block;">
+      Importar JSON <input type="file" accept=".json" onchange="importIdeas(event)" style="display:none;">
+    </label>
+  </div>
+
+  <div class="add-idea-form" id="add-idea-form">
+    <div style="font-size:1rem;font-weight:700;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border);">Nueva Idea</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nombre / Título</label>
+        <input type="text" id="f-title" placeholder="Sin título">
+      </div>
+      <div class="form-group" style="flex:0 0 120px">
+        <label>Escala</label>
+        <select id="f-scale" onchange="renderChordGrid('f-chord-grid','form')">
+          <option value="major">Mayor</option>
+          <option value="minor">Menor</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="inline-chord-picker">
+      <div class="picker-header">
+        <div class="ctrl-group">
+          <label>Tónica activa</label>
+          <div class="tonic-chips" id="tonic-chips-form"></div>
+        </div>
+        <div class="ctrl-group">
+          <label>Armonización</label>
+          <div class="harm-toggle">
+            <button id="form-harm-triads"  class="active" onclick="setHarmType('form','triads')">Tríadas</button>
+            <button id="form-harm-tetrads" onclick="setHarmType('form','tetrads')">Tétradas</button>
+          </div>
+        </div>
+      </div>
+      <div class="picker-label">Acordes disponibles — clic para añadir</div>
+      <div class="chord-grid-sm" id="f-chord-grid"></div>
+      <div class="picker-label" style="margin-top:6px;">Progresión</div>
+      <div class="prog-slots" id="f-prog-slots" style="min-height:48px;"><span class="prog-empty">Añade acordes…</span></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:7px;">
+        <button class="btn secondary" style="font-size:.62rem;padding:5px 11px;" onclick="clearProg('form')">Limpiar</button>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Notas / Observaciones</label>
+        <textarea id="f-notes" rows="3" placeholder="Tempo, carácter, referencias…"></textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn secondary" onclick="toggleAddForm()">Cancelar</button>
+      <button class="btn" onclick="addIdea()">Guardar idea</button>
+    </div>
+  </div>
+
+  <div class="ideas-list" id="ideas-list"></div>
+</section>
+
+<!-- Edit modal -->
+<div class="overlay" id="edit-overlay">
+  <div class="modal">
+    <h3>Editar Idea</h3>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nombre / Título</label>
+        <input type="text" id="e-title">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="flex:0 0 120px">
+        <label>Tónica principal</label>
+        <select id="e-tonic"></select>
+      </div>
+      <div class="form-group" style="flex:0 0 120px">
+        <label>Escala</label>
+        <select id="e-scale" onchange="renderChordGrid('e-chord-grid','edit')">
+          <option value="major">Mayor</option>
+          <option value="minor">Menor</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="inline-chord-picker" style="margin-bottom:13px;">
+      <div class="picker-header">
+        <div class="ctrl-group">
+          <label>Tónica activa</label>
+          <div class="tonic-chips" id="tonic-chips-edit"></div>
+        </div>
+        <div class="ctrl-group">
+          <label>Armonización</label>
+          <div class="harm-toggle">
+            <button id="edit-harm-triads"  class="active" onclick="setHarmType('edit','triads')">Tríadas</button>
+            <button id="edit-harm-tetrads" onclick="setHarmType('edit','tetrads')">Tétradas</button>
+          </div>
+        </div>
+      </div>
+      <div class="picker-label">Acordes disponibles</div>
+      <div class="chord-grid-sm" id="e-chord-grid"></div>
+      <div class="picker-label" style="margin-top:6px;">Progresión</div>
+      <div class="prog-slots" id="e-prog-slots" style="min-height:48px;"><span class="prog-empty">Añade acordes…</span></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:7px;">
+        <button class="btn secondary" style="font-size:.62rem;padding:5px 11px;" onclick="clearProg('edit')">Limpiar</button>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Notas</label>
+        <textarea id="e-notes" rows="3"></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeEditModal()">Cancelar</button>
+      <button class="btn" onclick="saveEdit()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// MUSIC DATA
+// ══════════════════════════════════════════════
+
+// Chromatic reference used only for fretboard index → display in non-key-context
+const NOTES = ['DO','REb','RE','MIb','MI','FA','SOLb','SOL','LAb','LA','SIb','SI'];
+
+// ── Enharmony-aware note naming ──────────────────────────────────────────────
+// Keys that use sharps (by tonic semitone): G D A E B F# C#
+const SHARP_KEYS = new Set([7,2,9,4,11,6,1]);
+// Keys that use flats (by tonic semitone): F Bb Eb Ab Db Gb
+const FLAT_KEYS  = new Set([5,10,3,8]);
+
+const NOTE_NAMES_SHARP = ['DO','DO#','RE','RE#','MI','FA','FA#','SOL','SOL#','LA','LA#','SI'];
+const NOTE_NAMES_FLAT  = ['DO','REb','RE','MIb','MI','FA','SOLb','SOL','LAb','LA','SIb','SI'];
+
+// Returns the 7 note names for a scale (tonic + intervals) with correct enharmonic spelling
+function getScaleNoteNames(tonic, intervals) {
+  const useSharp = SHARP_KEYS.has(tonic) || tonic === 0; // C also uses natural/sharp
+  const table = useSharp ? NOTE_NAMES_SHARP : NOTE_NAMES_FLAT;
+  return intervals.map(s => table[(tonic + s) % 12]);
+}
+
+// Single note name in the context of a tonic key
+function noteInKey(tonic, semitoneAbs) {
+  const useSharp = SHARP_KEYS.has(tonic) || tonic === 0;
+  const table = useSharp ? NOTE_NAMES_SHARP : NOTE_NAMES_FLAT;
+  return table[semitoneAbs % 12];
+}
+
+// Intervals for each mode (semitones from root)
+const MODE_INTERVALS = {
+  0:[0,2,4,5,7,9,11],  // Ionian/Major
+  1:[0,2,3,5,7,9,10],  // Dorian
+  2:[0,1,3,5,7,8,10],  // Phrygian
+  3:[0,2,4,6,7,9,11],  // Lydian
+  4:[0,2,4,5,7,9,10],  // Mixolydian
+  5:[0,2,3,5,7,8,10],  // Aeolian/Natural Minor  ← correct minor intervals
+  6:[0,1,3,5,6,8,10],  // Locrian
+};
+
+const MODE_NAMES = ['Jónico (Mayor)','Dórico','Frígio','Lídio','Mixolídio','Eólico (menor nat.)','Lócrio'];
+const MODE_CHARS = [
+  'Escala mayor estándar. Carácter brillante y estable.',
+  'Menor con 6ª mayor. Carácter oscuro pero con luz. Jazz, funk, rock.',
+  'Menor con 2ª menor. Muy oscuro, oriental. Flamenco, metal.',
+  'Mayor con 4ª aumentada. Carácter misterioso y luminoso. Jazz, fusión.',
+  'Mayor con 7ª menor. Carácter bluesy y potente. Rock, blues, country.',
+  'Escala menor natural. Base del relativo menor. Rock, metal, pop.',
+  'Disminuido. Carácter tenso e inestable. Metal extremo, jazz avant-garde.',
+];
+
+const GRADES_ROMAN = ['I','II','III','IV','V','VI','VII'];
+
+// ── Harmonization data (tetrads = 7th chords) ──────────────────────────────
+
+// Major scale: intervals from tonic for each degree [root_semis, third_quality, fifth_quality, seventh_quality]
+// third_quality: 0=M3(+4st), 1=m3(+3st)
+// fifth_quality: 0=P5(+7st), 1=dim5(+6st)
+// seventh_quality: 0=M7(+11st), 1=m7(+10st), -1=no7
+const MAJOR_SCALE_SEMIS = [0,2,4,5,7,9,11]; // degree root semitones from tonic
+
+// Tetrad chord types and functions for major scale
+const MAJOR_TETRADS = {
+  types:  ['Maj7','m7','m7','Maj7','7','m7','m7b5'],
+  funcs:  ['T',   'SD','T',  'SD', 'D','T',  'D'],
+  // Simple chord names for triads (no 7th)
+  triads: ['M',   'm',  'm',  'M',  'M', 'm', 'dim'],
+};
+
+// Natural minor scale (Aeolian): degree root semitones
+const MINOR_SCALE_SEMIS = [0,2,3,5,7,8,10]; // ← BUG FIX: use correct minor intervals
+
+// Tetrad chord types for natural minor scale
+const MINOR_TETRADS = {
+  types:  ['m7', 'm7b5','Maj7','m7','m7','Maj7','7'],
+  //        I      II     III    IV    V    VI    VII
+  funcs:  ['T',  'SD',   'T',  'SD', 'T',  'T',  'D'],
+  triads: ['m',  'dim',  'M',  'm',  'm',  'M',  'M'],
+};
+
+// Triad suffix map
+const TRIAD_SUFFIX = { 'M':'', 'm':'m', 'dim':'dim' };
+// Tetrad suffix map
+const TETRAD_SUFFIX = {
+  'Maj7':'Maj7', 'm7':'m7', '7':'7', 'm7b5':'m7b5'
+};
+
+// ── Chord name builders ─────────────────────────────────────────────────────
+
+// Returns an array of 7 chord objects for a given tonic + scale + harmType
+// Each: { root, name, func, roman, rootIdx }
+// Uses enharmony-aware note names based on tonic key context.
+function buildChords(tonic, scale, ht) {
+  const isMinor = scale === 'minor';
+  const semis   = isMinor ? MINOR_SCALE_SEMIS : MAJOR_SCALE_SEMIS;
+  const data    = isMinor ? MINOR_TETRADS : MAJOR_TETRADS;
+  // Get all 7 root names with correct enharmony for this key
+  const rootNames = getScaleNoteNames(tonic, semis);
+
+  return semis.map((s, i) => {
+    const rootIdx  = (tonic + s) % 12;
+    const rootName = rootNames[i];
+    const func     = data.funcs[i];
+    const roman    = GRADES_ROMAN[i];
+
+    let name;
+    if (ht === 'triads') {
+      const t = data.triads[i];
+      const suffix = t === 'M' ? '' : t === 'dim' ? 'dim' : 'm';
+      name = rootName + suffix;
+    } else {
+      name = rootName + ' ' + data.types[i];
+    }
+
+    return { root: rootName, name, func, roman, rootIdx };
+  });
+}
+
+// Build chords for any MODE (0-6) using its own intervals.
+function buildModeChords(tonic, modeIdx, ht) {
+  const ints = MODE_INTERVALS[modeIdx];
+  const rootNames = getScaleNoteNames(tonic, ints);
+
+  return ints.map((s, i) => {
+    const rootIdx  = (tonic + s) % 12;
+    const rootName = rootNames[i];
+
+    // Semitones from this degree's root to its 3rd, 5th and 7th in the mode
+    const rawThird   = (ints[(i + 2) % 7] - s + 12) % 12;
+    const rawFifth   = (ints[(i + 4) % 7] - s + 12) % 12;
+    const rawSeventh = (ints[(i + 6) % 7] - s + 12) % 12;
+
+    // Fix octave wrap: if result is 0 it wrapped around (e.g. degree VI→I = 12, not 0)
+    const thirdSt   = rawThird   === 0 ? 12 : rawThird;
+    const fifthSt   = rawFifth   === 0 ? 12 : rawFifth;
+    const seventhSt = rawSeventh === 0 ? 12 : rawSeventh;
+
+    const majThird   = thirdSt   === 4;
+    const perfFifth  = fifthSt   === 7;
+    const dimFifth   = fifthSt   === 6;
+    const majSeventh = seventhSt === 11;
+
+    // Chord quality
+    let triadSuffix, tetradType;
+    if (majThird && perfFifth) {
+      triadSuffix = '';
+      tetradType  = majSeventh ? 'Maj7' : '7';
+    } else if (!majThird && perfFifth) {
+      triadSuffix = 'm';
+      tetradType  = majSeventh ? 'mMaj7' : 'm7';
+    } else if (!majThird && dimFifth) {
+      triadSuffix = 'dim';
+      tetradType  = 'm7b5';
+    } else {
+      // Augmented or unexpected — fallback
+      triadSuffix = majThird ? 'aug' : '';
+      tetradType  = '7';
+    }
+
+    // Harmonic function by degree position
+    const DEGREE_FUNC = ['T', 'SD', 'T', 'SD', 'D', 'T', 'D'];
+    const func = DEGREE_FUNC[i];
+
+    const chordName = ht === 'triads'
+      ? rootName + triadSuffix
+      : rootName + ' ' + tetradType;
+
+    return { root: rootName, name: chordName, func, roman: GRADES_ROMAN[i], rootIdx };
+  });
+}
+
+// Human-readable function names
+const FUNC_FULL = { T:'Tónica', SD:'Sub Dominante', D:'Dominante' };
+const FUNC_DESC = { T:'Estabilidad', SD:'Algo de tensión', D:'Tensión' };
+
+// Open string notes (semitones from C), high E first
+const OPEN_STRINGS = [4,11,7,2,9,4];
+const STRING_NOTES = ['MI','SI','SOL','RE','LA','MI'];
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+
+const state = {
+  mastil:  { tonic:0 },
+  prog:    { tonic:0 },
+  harm:    { tonic:0 },
+  harmMin: { tonic:0 },
+  form:    { tonic:0 },
+  edit:    { tonic:0 },
+};
+
+// Harmonization type per context
+const harmType = {
+  prog: 'triads',
+  'harm-maj': 'triads',
+  'harm-min': 'triads',
+  form: 'triads',
+  edit: 'triads',
+};
+
+// Prog slot arrays per context
+const progSlots = { main:[], form:[], edit:[] };
+
+// ══════════════════════════════════════════════
+// IDEAS (localStorage)
+// ══════════════════════════════════════════════
+
+function loadIdeas() {
+  try { return JSON.parse(localStorage.getItem('teoria_ideas')||'[]'); } catch { return []; }
+}
+function saveIdeasLS() { localStorage.setItem('teoria_ideas', JSON.stringify(ideas)); }
+
+let ideas = loadIdeas();
+if (!ideas.length) {
+  ideas = [
+    { id:Date.now()-3000, title:'Starman (Bowie)', tonic:5, scale:'major',
+      progressions:[[{chord:'FA - Maj7',func:'SD'},{chord:'DO - Maj7',func:'T'},{chord:'FA - Maj7',func:'SD'},{chord:'DO - Maj7',func:'T'}],[{chord:'REm7',func:'SD'},{chord:'DO - Maj7',func:'T'},{chord:'SOL - 7',func:'D'},{chord:'DO - Maj7',func:'T'}]],
+      notes:'Tónica en FA. Referencia: Ziggy Stardust.' },
+    { id:Date.now()-2000, title:'Idea en SOL', tonic:7, scale:'major',
+      progressions:[[{chord:'LAm',func:'T'},{chord:'FA - Maj7',func:'SD'},{chord:'DO - Maj7',func:'T'},{chord:'DO - Maj7',func:'T'}],[{chord:'REm',func:'SD'},{chord:'FA - Maj7',func:'SD'},{chord:'LAm',func:'T'},{chord:'SOL - 7',func:'D'}]],
+      notes:'Ambiente melancólico. Probar con arpegio en la intro.' },
+    { id:Date.now()-1000, title:'Idea en LA menor', tonic:9, scale:'minor',
+      progressions:[[{chord:'LAm',func:'T'},{chord:'DO',func:'T'},{chord:'SOL',func:'D'},{chord:'FA',func:'SD'}]],
+      notes:'Am - C - G - F. Progresión clásica del rock.' },
+  ];
+  saveIdeasLS();
+}
+
+let editingId = null;
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id==='mastil')       renderFretboard();
+  if (id==='progresiones') renderChordGrid('chord-grid','prog');
+  if (id==='armonizacion') renderHarmTables();
+  if (id==='canciones')    renderIdeas();
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ══════════════════════════════════════════════
+// HARM TYPE TOGGLE
+// ══════════════════════════════════════════════
+
+function setHarmType(context, type) {
+  harmType[context] = type;
+  // Update button states
+  const pfx = { prog:'prog-harm', 'harm-maj':'harm-maj', 'harm-min':'harm-min', form:'form-harm', edit:'edit-harm' }[context];
+  document.getElementById(pfx+'-triads').classList.toggle('active',  type==='triads');
+  document.getElementById(pfx+'-tetrads').classList.toggle('active', type==='tetrads');
+  // Re-render
+  if (context==='prog')     renderChordGrid('chord-grid','prog');
+  if (context==='harm-maj') renderMajorTable();
+  if (context==='harm-min') renderMinorTable();
+  if (context==='form')     renderChordGrid('f-chord-grid','form');
+  if (context==='edit')     renderChordGrid('e-chord-grid','edit');
+}
+
+// ══════════════════════════════════════════════
+// TONIC CHIPS
+// ══════════════════════════════════════════════
+
+function buildTonicChips(containerId, stateKey, callback) {
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  c.innerHTML = '';
+  NOTES.forEach((note,i) => {
+    const chip = document.createElement('div');
+    chip.className = 'tonic-chip' + (state[stateKey].tonic===i?' active':'');
+    chip.textContent = note;
+    chip.onclick = () => {
+      state[stateKey].tonic = i;
+      buildTonicChips(containerId, stateKey, callback);
+      if (callback) callback();
+    };
+    c.appendChild(chip);
+  });
+}
+
+// ══════════════════════════════════════════════
+// SECTION 1: FRETBOARD
+// ══════════════════════════════════════════════
+
+function renderFretboard() {
+  const tonic = state.mastil.tonic;
+  const mode  = parseInt(document.getElementById('sel-mode').value);
+  const showM = document.getElementById('sel-show').value;
+  const pos   = document.getElementById('sel-pos').value;
+  const ints  = MODE_INTERVALS[mode];
+  const DEGREE = ['1','2','3','4','5','6','7'];
+  const ROMAN  = ['I','II','III','IV','V','VI','VII'];
+
+  let fStart=0, fEnd=12;
+  if (pos==='open') { fStart=0; fEnd=4; }
+  else if (pos!=='0') { fStart=parseInt(pos); fEnd=Math.min(fStart+4,12); }
+  const nFrets = fEnd-fStart+1;
+
+  const fb = document.getElementById('fretboard');
+  fb.innerHTML = '';
+
+  [0,1,2,3,4,5].forEach(si => {
+    const row = document.createElement('div');
+    row.className = 'string-row';
+    row.style.gridTemplateColumns = `48px repeat(${nFrets},1fr)`;
+    const nc = document.createElement('div');
+    nc.className = 'string-name';
+    nc.textContent = STRING_NOTES[si];
+    row.appendChild(nc);
+
+    for (let f=fStart; f<=fEnd; f++) {
+      const cell = document.createElement('div');
+      cell.className = 'fret-cell';
+      if (f===0) cell.style.borderLeft = '4px solid var(--ink)';
+
+      const noteIdx  = (OPEN_STRINGS[si]+f)%12;
+      const semFromT = (noteIdx-tonic+12)%12;
+
+      if (ints.includes(semFromT)) {
+        const di  = ints.indexOf(semFromT);
+        const dot = document.createElement('div');
+        dot.className = 'dot';
+        if      (semFromT===0) dot.classList.add('root');
+        else if (di===2)       dot.classList.add('third');
+        else if (di===4)       dot.classList.add('fifth');
+        else if (di===6)       dot.classList.add('seventh');
+        else                   dot.classList.add('scale');
+        dot.textContent = showM==='notes' ? noteInKey(tonic, noteIdx) : showM==='intervals' ? DEGREE[di] : ROMAN[di];
+        dot.title = `${noteInKey(tonic, noteIdx)} · Grado ${di+1} · Traste ${f}`;
+        cell.appendChild(dot);
+      }
+      row.appendChild(cell);
+    }
+    fb.appendChild(row);
+  });
+
+  const fn = document.getElementById('fret-numbers');
+  fn.innerHTML = '';
+  fn.style.gridTemplateColumns = `48px repeat(${nFrets},1fr)`;
+  fn.appendChild(document.createElement('div'));
+  [3,5,7,9,12].forEach(m => {});
+  for (let f=fStart; f<=fEnd; f++) {
+    const c = document.createElement('div');
+    c.className = 'fret-num';
+    c.textContent = f;
+    if ([3,5,7,9,12].includes(f)) c.style.color = 'var(--accent)';
+    fn.appendChild(c);
+  }
+
+  renderModeInfo(tonic, mode);
+}
+
+function renderModeInfo(tonic, mode) {
+  const ints  = MODE_INTERVALS[mode];
+  // Use enharmony-aware names for the scale notes
+  const notes = getScaleNoteNames(tonic, ints);
+
+  // Build chords of the SELECTED MODE (not always major)
+  const modeChords = buildModeChords(tonic, mode, 'triads');
+  const FUNC_COLORS = { T:'var(--green)', SD:'var(--blue)', D:'var(--accent)' };
+  const chordStr = modeChords.map(c =>
+    `<span style="color:${FUNC_COLORS[c.func]||'var(--ink-light)'};font-weight:600;">${c.name}</span>`
+  ).join(' · ');
+
+  const tonicName = noteInKey(tonic, tonic); // enharmony-correct tonic label
+
+  document.getElementById('mode-info').innerHTML = `
+    <div class="info-card">
+      <h4>Modo</h4>
+      <div class="value">${MODE_NAMES[mode]}</div>
+      <div style="margin-top:8px;font-size:.76rem;color:var(--ink-light);">${MODE_CHARS[mode]}</div>
+    </div>
+    <div class="info-card">
+      <h4>Notas · ${tonicName} ${MODE_NAMES[mode]}</h4>
+      <div class="notes-row">
+        ${notes.map((n,i)=>{
+          let cls='note-pill';
+          if(i===0)cls+=' root'; else if(i===2)cls+=' third'; else if(i===4)cls+=' fifth'; else if(i===6)cls+=' seventh';
+          return `<span class="${cls}">${n}</span>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="info-card">
+      <h4>Acordes · ${tonicName} ${MODE_NAMES[mode]}</h4>
+      <div style="font-size:.73rem;line-height:2;">${chordStr}</div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+// SECTION 2: CHORD PROGRESSIONS
+// ══════════════════════════════════════════════
+
+// context → stateKey, harmTypeKey, slotKey, gridId, slotsId
+const CTX_MAP = {
+  prog: { stKey:'prog', htKey:'prog',     slotKey:'main', slotsId:'prog-slots'   },
+  form: { stKey:'form', htKey:'form',     slotKey:'form', slotsId:'f-prog-slots' },
+  edit: { stKey:'edit', htKey:'edit',     slotKey:'edit', slotsId:'e-prog-slots' },
+};
+
+function renderChordGrid(gridId, context) {
+  const { stKey, htKey, slotKey, slotsId } = CTX_MAP[context];
+  const scaleSelId = context==='prog' ? 'sel-prog-scale' : context==='form' ? 'f-scale' : 'e-scale';
+
+  const tonic    = state[stKey].tonic;
+  const scaleEl  = document.getElementById(scaleSelId);
+  const scale    = scaleEl ? scaleEl.value : 'major';
+  const ht       = harmType[htKey];
+
+  const chords   = buildChords(tonic, scale, ht);
+  const small    = context !== 'prog';
+  const grid     = document.getElementById(gridId);
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  chords.forEach((ch, i) => {
+    const card = document.createElement('div');
+    card.className = small ? 'chord-card-sm' : 'chord-card';
+    card.innerHTML = small
+      ? `<div class="grade">${ch.roman}</div><div class="cname">${ch.name}</div><span class="cfunc func ${ch.func}">${ch.func}</span>`
+      : `<div class="grade">${ch.roman}</div><div class="chord-name">${ch.name}</div><span class="func ${ch.func}">${ch.func}</span>`;
+    card.onclick = () => {
+      progSlots[slotKey].push({ chord: ch.name, func: ch.func });
+      renderProgSlots(slotKey, slotsId);
+    };
+    grid.appendChild(card);
+  });
+}
+
+function renderProgSlots(slotKey, slotsId) {
+  const container = document.getElementById(slotsId);
+  if (!container) return;
+  const slots = progSlots[slotKey];
+
+  if (!slots.length) {
+    container.innerHTML = '<span class="prog-empty">Añade acordes…</span>';
+    if (slotsId==='prog-slots') document.getElementById('prog-analysis').textContent = '';
+    return;
+  }
+
+  container.innerHTML = slots.map((item,i) => `
+    <div class="prog-slot func-${item.func}" onclick="removeFromProg('${slotKey}','${slotsId}',${i})">
+      ${item.chord}<span class="remove-btn">✕</span>
+    </div>`).join('');
+
+  if (slotsId==='prog-slots') {
+    const fc={T:0,SD:0,D:0};
+    slots.forEach(c=>{ if(fc[c.func]!==undefined) fc[c.func]++; });
+    document.getElementById('prog-analysis').textContent =
+      `${slots.length} acorde${slots.length>1?'s':''} · T:${fc.T} SD:${fc.SD} D:${fc.D} · Clic para eliminar`;
+  }
+}
+
+function removeFromProg(slotKey, slotsId, i) {
+  progSlots[slotKey].splice(i,1);
+  renderProgSlots(slotKey, slotsId);
+}
+
+function clearProg(context) {
+  const slotKey = CTX_MAP[context]?.slotKey || 'main';
+  const slotsId = CTX_MAP[context]?.slotsId || 'prog-slots';
+  progSlots[slotKey] = [];
+  renderProgSlots(slotKey, slotsId);
+}
+
+function randomProg() {
+  const tonic = state.prog.tonic;
+  const scale = document.getElementById('sel-prog-scale').value;
+  const ht    = harmType['prog'];
+  const chords = buildChords(tonic, scale, ht);
+  const pats  = [[0,4,5,3],[0,5,3,4],[0,3,4,4],[5,3,0,4],[0,1,3,4],[0,3,5,4],[5,1,3,4],[0,2,3,4]];
+  const pat   = pats[Math.floor(Math.random()*pats.length)];
+  progSlots.main = pat.map(gi => ({ chord:chords[gi].name, func:chords[gi].func }));
+  renderProgSlots('main','prog-slots');
+}
+
+function saveProgToIdeas() {
+  if (!progSlots.main.length) return;
+  const tonic = state.prog.tonic;
+  const scale = document.getElementById('sel-prog-scale').value;
+  ideas.unshift({
+    id:Date.now(), title:`Nueva idea en ${NOTES[tonic]}`, tonic, scale,
+    progressions:[progSlots.main.map(c=>({chord:c.chord,func:c.func}))],
+    notes:''
+  });
+  saveIdeasLS();
+  const badge = document.getElementById('prog-saved-badge');
+  badge.classList.add('show');
+  setTimeout(()=>badge.classList.remove('show'), 2000);
+}
+
+// ══════════════════════════════════════════════
+// SECTION 3: HARMONIZATION TABLES
+// ══════════════════════════════════════════════
+
+function renderHarmTables() { renderMajorTable(); renderMinorTable(); }
+
+function renderMajorTable() {
+  const tonic = state.harm.tonic;
+  const ht    = harmType['harm-maj'];
+  const chords = buildChords(tonic, 'major', ht);
+  const fDesc = ['Estabilidad','Algo de tensión','Estabilidad','Algo de tensión','Tensión','Estabilidad','Tensión'];
+
+  const cols = ht === 'tetrads'
+    ? `<th>Grado</th><th>Raíz</th><th>3ª</th><th>5ª</th><th>7ª</th><th>Acorde</th><th>Tipo</th><th>Función</th><th>Carácter</th>`
+    : `<th>Grado</th><th>Raíz</th><th>3ª</th><th>5ª</th><th>Acorde</th><th>Tipo</th><th>Función</th><th>Carácter</th>`;
+
+  const rows = chords.map((ch, i) => {
+    const rootSemi  = MAJOR_SCALE_SEMIS[i];
+    const r         = (tonic + rootSemi) % 12;
+    const thirdSt   = MAJOR_TETRADS.triads[i]==='M' ? 4 : 3;
+    const fifthSt   = MAJOR_TETRADS.types[i]==='m7b5' ? 6 : 7;
+    const seventhSt = MAJOR_TETRADS.types[i]==='Maj7' ? 11 : 10;
+    // Use enharmony-aware names: note in the context of the tonic key
+    const t3 = noteInKey(tonic, (r+thirdSt)%12);
+    const t5 = noteInKey(tonic, (r+fifthSt)%12);
+    const t7 = noteInKey(tonic, (r+seventhSt)%12);
+    const f = ch.func;
+    const typeLabel = ht==='tetrads' ? MAJOR_TETRADS.types[i] : MAJOR_TETRADS.triads[i]==='M' ? 'Mayor' : MAJOR_TETRADS.triads[i]==='m' ? 'Menor' : 'Disminuido';
+
+    return ht==='tetrads'
+      ? `<tr>
+          <td class="grade-col">${ch.roman}</td>
+          <td><span style="color:var(--accent);font-weight:700;">${ch.root}</span></td>
+          <td style="font-size:.68rem;color:var(--ink-light);">${t3}</td>
+          <td style="font-size:.68rem;color:var(--ink-light);">${t5}</td>
+          <td style="font-size:.68rem;color:var(--ink-light);">${t7}</td>
+          <td class="chord-col">${ch.name}</td>
+          <td class="type-col">${MAJOR_TETRADS.types[i]}</td>
+          <td><span class="func-badge ${f}">${FUNC_FULL[f]}</span></td>
+          <td style="font-size:.76rem;color:var(--ink-faint);font-style:italic;">${fDesc[i]}</td>
+        </tr>`
+      : `<tr>
+          <td class="grade-col">${ch.roman}</td>
+          <td><span style="color:var(--accent);font-weight:700;">${ch.root}</span></td>
+          <td style="font-size:.68rem;color:var(--ink-light);">${t3}</td>
+          <td style="font-size:.68rem;color:var(--ink-light);">${t5}</td>
+          <td class="chord-col">${ch.name}</td>
+          <td class="type-col">${typeLabel}</td>
+          <td><span class="func-badge ${f}">${FUNC_FULL[f]}</span></td>
+          <td style="font-size:.76rem;color:var(--ink-faint);font-style:italic;">${fDesc[i]}</td>
+        </tr>`;
+  }).join('');
+
+  document.getElementById('harm-table-mayor').innerHTML = `<thead><tr>${cols}</tr></thead><tbody>${rows}</tbody>`;
+}
+
+function renderMinorTable() {
+  const tonic = state.harmMin.tonic;
+  const ht    = harmType['harm-min'];
+  const chords = buildChords(tonic, 'minor', ht);
+
+  const cols = ht==='tetrads'
+    ? `<th>Grado</th><th>Raíz</th><th>3ª</th><th>5ª</th><th>7ª</th><th>Acorde</th><th>Tipo</th><th>Función</th>`
+    : `<th>Grado</th><th>Raíz</th><th>3ª</th><th>5ª</th><th>Acorde</th><th>Tipo</th><th>Función</th>`;
+
+  const rows = chords.map((ch, i) => {
+    const rootSemi  = MINOR_SCALE_SEMIS[i];
+    const r         = (tonic + rootSemi) % 12;
+    const thirdSt   = MINOR_TETRADS.triads[i]==='M' ? 4 : 3;
+    const fifthSt   = MINOR_TETRADS.types[i]==='m7b5' ? 6 : 7;
+    const seventhSt = MINOR_TETRADS.types[i]==='Maj7' ? 11 : 10;
+    const t3 = noteInKey(tonic, (r+thirdSt)%12);
+    const t5 = noteInKey(tonic, (r+fifthSt)%12);
+    const t7 = noteInKey(tonic, (r+seventhSt)%12);
+    const f = ch.func;
+    const typeLabel = ht==='tetrads' ? MINOR_TETRADS.types[i] : MINOR_TETRADS.triads[i]==='M' ? 'Mayor' : MINOR_TETRADS.triads[i]==='m' ? 'Menor' : 'Disminuido';
+
+    return ht==='tetrads'
+      ? `<tr>
+          <td class="grade-col">${ch.roman}</td>
+          <td><span style="color:var(--accent);font-weight:700;">${ch.root}</span></td>
+          <td style="font-size:.68rem;color:var(--ink-light);">${t3}</td>
+          <td style="font-size:.68rem;color:var(--ink-light);">${t5}</td>
+          <td style="font-size:.68rem;color:var(--ink-light);">${t7}</td>
+          <td class="chord-col">${ch.name}</td>
+          <td class="type-col">${MINOR_TETRADS.types[i]}</td>
+          <td><span class="func-badge ${f}">${FUNC_FULL[f]}</span></td>
+        </tr>`
+      : `<tr>
+          <td class="grade-col">${ch.roman}</td>
+          <td><span style="color:var(--accent);font-weight:700;">${ch.root}</span></td>
+          <td style="font-size:.68rem;color:var(--ink-light);">${t3}</td>
+          <td style="font-size:.68rem;color:var(--ink-light);">${t5}</td>
+          <td class="chord-col">${ch.name}</td>
+          <td class="type-col">${typeLabel}</td>
+          <td><span class="func-badge ${f}">${FUNC_FULL[f]}</span></td>
+        </tr>`;
+  }).join('');
+
+  document.getElementById('harm-table-menor').innerHTML = `<thead><tr>${cols}</tr></thead><tbody>${rows}</tbody>`;
+}
+
+// ══════════════════════════════════════════════
+// SECTION 4: IDEAS
+// ══════════════════════════════════════════════
+
+function renderIdeas() {
+  const list = document.getElementById('ideas-list');
+  if (!ideas.length) {
+    list.innerHTML = '<div style="color:var(--ink-faint);font-style:italic;font-size:.85rem;padding:18px 0;">No hay ideas guardadas aún.</div>';
+    return;
+  }
+  list.innerHTML = ideas.map(idea => {
+    const tn   = noteInKey(idea.tonic||0, idea.tonic||0);
+    const progs = idea.progressions||[];
+    return `
+      <div class="idea-card">
+        <div class="idea-header">
+          <div>
+            <div class="idea-title">${idea.title||'Sin título'}</div>
+            <div class="idea-meta">Tónica: ${tn} · ${idea.scale==='major'?'Mayor':'Menor'}</div>
+          </div>
+          <div class="idea-actions">
+            <button class="icon-btn" onclick="editIdea(${idea.id})" title="Editar">✎</button>
+            <button class="icon-btn" onclick="deleteIdea(${idea.id})" title="Eliminar" style="color:var(--accent)">✕</button>
+          </div>
+        </div>
+        ${progs.map((prog,pi)=>`
+          <div class="prog-row-label">Progresión ${pi+1}</div>
+          <div class="prog-row">
+            ${prog.filter(c=>c.chord&&c.chord!=='0').map(c=>`
+              <div class="prog-chip func-${c.func||''}">
+                ${c.chord}<span class="func-label">${c.func||''}</span>
+              </div>`).join('')}
+          </div>`).join('')}
+        ${idea.notes?`<div class="idea-notes">${idea.notes}</div>`:''}
+      </div>`;
+  }).join('');
+}
+
+function toggleAddForm() {
+  const form = document.getElementById('add-idea-form');
+  const opening = !form.classList.contains('open');
+  form.classList.toggle('open');
+  if (opening) {
+    state.form.tonic = 0;
+    harmType.form = 'triads';
+    document.getElementById('form-harm-triads').classList.add('active');
+    document.getElementById('form-harm-tetrads').classList.remove('active');
+    progSlots.form = [];
+    buildTonicChips('tonic-chips-form','form',()=>renderChordGrid('f-chord-grid','form'));
+    renderChordGrid('f-chord-grid','form');
+    renderProgSlots('form','f-prog-slots');
+  }
+}
+
+function addIdea() {
+  const title = document.getElementById('f-title').value||'Sin título';
+  const scale = document.getElementById('f-scale').value;
+  const notes = document.getElementById('f-notes').value;
+  const prog  = progSlots.form.map(c=>({chord:c.chord,func:c.func}));
+  ideas.unshift({ id:Date.now(), title, tonic:state.form.tonic, scale, progressions:prog.length?[prog]:[], notes });
+  saveIdeasLS(); renderIdeas();
+  document.getElementById('f-title').value='';
+  document.getElementById('f-notes').value='';
+  progSlots.form=[];
+  document.getElementById('add-idea-form').classList.remove('open');
+}
+
+function deleteIdea(id) {
+  if (!confirm('¿Eliminar esta idea?')) return;
+  ideas = ideas.filter(i=>i.id!==id);
+  saveIdeasLS(); renderIdeas();
+}
+
+function editIdea(id) {
+  editingId = id;
+  const idea = ideas.find(i=>i.id===id);
+  if (!idea) return;
+  document.getElementById('e-title').value = idea.title||'';
+  document.getElementById('e-notes').value = idea.notes||'';
+  document.getElementById('e-scale').value = idea.scale||'major';
+
+  const sel = document.getElementById('e-tonic');
+  sel.innerHTML = NOTES.map((n,i)=>`<option value="${i}" ${i===idea.tonic?'selected':''}>${n}</option>`).join('');
+
+  state.edit.tonic = idea.tonic||0;
+  harmType.edit = 'triads';
+  document.getElementById('edit-harm-triads').classList.add('active');
+  document.getElementById('edit-harm-tetrads').classList.remove('active');
+
+  buildTonicChips('tonic-chips-edit','edit',()=>renderChordGrid('e-chord-grid','edit'));
+  renderChordGrid('e-chord-grid','edit');
+
+  progSlots.edit = (idea.progressions||[]).flat().filter(c=>c.chord&&c.chord!=='0').map(c=>({chord:c.chord,func:c.func||''}));
+  renderProgSlots('edit','e-prog-slots');
+
+  document.getElementById('edit-overlay').classList.add('open');
+}
+
+function closeEditModal() {
+  document.getElementById('edit-overlay').classList.remove('open');
+  editingId = null;
+}
+
+function saveEdit() {
+  if (!editingId) return;
+  const idx = ideas.findIndex(i=>i.id===editingId);
+  if (idx===-1) return;
+  const prog = progSlots.edit.map(c=>({chord:c.chord,func:c.func}));
+  ideas[idx] = { ...ideas[idx],
+    title:  document.getElementById('e-title').value||'Sin título',
+    tonic:  parseInt(document.getElementById('e-tonic').value),
+    scale:  document.getElementById('e-scale').value,
+    notes:  document.getElementById('e-notes').value,
+    progressions: prog.length?[prog]:ideas[idx].progressions,
+  };
+  saveIdeasLS(); closeEditModal(); renderIdeas();
+}
+
+function exportIdeas() {
+  const blob = new Blob([JSON.stringify(ideas,null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='teoria_musical_ideas.json'; a.click();
+}
+
+function importIdeas(event) {
+  const file=event.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{ try {
+    const imp=JSON.parse(e.target.result);
+    if(Array.isArray(imp)){ ideas=[...imp,...ideas]; saveIdeasLS(); renderIdeas(); alert(`${imp.length} idea(s) importada(s).`); }
+  } catch { alert('Error: JSON inválido.'); } };
+  reader.readAsText(file);
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+
+function init() {
+  buildTonicChips('tonic-chips-mastil','mastil', renderFretboard);
+  buildTonicChips('tonic-chips-prog',  'prog',   ()=>renderChordGrid('chord-grid','prog'));
+  buildTonicChips('tonic-chips-harm',  'harm',   renderMajorTable);
+  buildTonicChips('tonic-chips-harm-min','harmMin',renderMinorTable);
+  renderFretboard();
+  renderChordGrid('chord-grid','prog');
+  renderHarmTables();
+  renderIdeas();
+}
+
+init();
+</script>
+</body>
+</html>
